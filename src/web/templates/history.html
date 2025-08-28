@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐒 TestMonkey - Test History</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: #2d3748;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            font-size: 1.8rem;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+        
+        .nav-links a:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 20px;
+            background: #f7fafc;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .main-content {
+            padding: 20px;
+        }
+        
+        .test-list {
+            display: grid;
+            gap: 15px;
+        }
+        
+        .test-item {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            border-left: 4px solid #667eea;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        
+        .test-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .test-item.failed {
+            border-left-color: #e53e3e;
+        }
+        
+        .test-item.running {
+            border-left-color: #ed8936;
+        }
+        
+        .test-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+        
+        .test-description {
+            font-weight: 600;
+            color: #2d3748;
+            flex: 1;
+            margin-right: 15px;
+        }
+        
+        .test-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 5px;
+        }
+        
+        .test-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .test-status.completed {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        
+        .test-status.failed {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+        
+        .test-status.running {
+            background: #feebc8;
+            color: #7b341e;
+        }
+        
+        .test-time {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .test-duration {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .test-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5a67d8;
+        }
+        
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #2d3748;
+        }
+        
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90%;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .modal-header {
+            padding: 20px;
+            background: #2d3748;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-body {
+            padding: 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .video-container {
+            margin-bottom: 20px;
+        }
+        
+        .video-container video {
+            width: 100%;
+            max-height: 400px;
+            border-radius: 8px;
+        }
+        
+        .logs-container {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+        
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: #2d3748;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐒 TestMonkey - Test History</h1>
+            <div class="nav-links">
+                <a href="/">← Back to Testing</a>
+            </div>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="totalTests">-</div>
+                <div class="stat-label">Total Tests</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="avgDuration">-</div>
+                <div class="stat-label">Avg Duration</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="successRate">-</div>
+                <div class="stat-label">Success Rate</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="recentTests">-</div>
+                <div class="stat-label">Recent Tests</div>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div id="loadingState" class="loading">
+                <div>Loading test history...</div>
+            </div>
+            
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <h3>No tests yet</h3>
+                <p>Run your first test to see it here!</p>
+                <a href="/" class="btn btn-primary" style="margin-top: 15px;">Start Testing</a>
+            </div>
+            
+            <div id="testList" class="test-list" style="display: none;">
+                <!-- Tests will be loaded here -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Test Details Modal -->
+    <div id="testModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Test Details</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="videoContainer" class="video-container" style="display: none;">
+                    <h4>Recording</h4>
+                    <video id="testVideo" controls></video>
+                </div>
+                
+                <div>
+                    <h4>Test Logs</h4>
+                    <div id="testLogs" class="logs-container"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let tests = [];
+        let stats = {};
+        
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStats();
+            loadTestHistory();
+        });
+        
+        async function loadStats() {
+            try {
+                const response = await fetch('/stats');
+                stats = await response.json();
+                updateStatsDisplay();
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+        
+        async function loadTestHistory() {
+            try {
+                const response = await fetch('/history');
+                const data = await response.json();
+                tests = data.tests || [];
+                updateTestDisplay();
+            } catch (error) {
+                console.error('Error loading test history:', error);
+                showEmptyState();
+            }
+        }
+        
+        function updateStatsDisplay() {
+            document.getElementById('totalTests').textContent = stats.total_tests || 0;
+            document.getElementById('avgDuration').textContent = 
+                stats.avg_duration_seconds ? `${stats.avg_duration_seconds}s` : '-';
+            document.getElementById('recentTests').textContent = stats.recent_tests || 0;
+            
+            // Calculate success rate
+            const statusCounts = stats.status_counts || {};
+            const completed = statusCounts.completed || 0;
+            const failed = statusCounts.failed || 0;
+            const total = completed + failed;
+            const successRate = total > 0 ? Math.round((completed / total) * 100) : 0;
+            document.getElementById('successRate').textContent = total > 0 ? `${successRate}%` : '-';
+        }
+        
+        function updateTestDisplay() {
+            const loadingState = document.getElementById('loadingState');
+            const emptyState = document.getElementById('emptyState');
+            const testList = document.getElementById('testList');
+            
+            loadingState.style.display = 'none';
+            
+            if (tests.length === 0) {
+                emptyState.style.display = 'block';
+                testList.style.display = 'none';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            testList.style.display = 'block';
+            
+            testList.innerHTML = tests.map(test => createTestItem(test)).join('');
+        }
+        
+        function createTestItem(test) {
+            const startTime = new Date(test.start_time).toLocaleString();
+            const duration = test.duration_seconds ? `${test.duration_seconds.toFixed(1)}s` : '-';
+            const statusClass = test.status || 'unknown';
+            
+            return `
+                <div class="test-item ${statusClass}" onclick="showTestDetails('${test.id}')">
+                    <div class="test-header">
+                        <div class="test-description">${test.description}</div>
+                        <div class="test-meta">
+                            <div class="test-status ${statusClass}">${test.status}</div>
+                            <div class="test-time">${startTime}</div>
+                            <div class="test-duration">${duration}</div>
+                        </div>
+                    </div>
+                    <div class="test-actions">
+                        ${test.video_filename ? 
+                            `<button class="btn btn-primary" onclick="event.stopPropagation(); playVideo('${test.video_filename}')">📹 Watch Recording</button>` : 
+                            ''
+                        }
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); showTestDetails('${test.id}')">📋 View Details</button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        async function showTestDetails(testId) {
+            try {
+                const response = await fetch(`/history/${testId}`);
+                const test = await response.json();
+                
+                document.getElementById('modalTitle').textContent = `Test: ${test.description}`;
+                
+                // Show video if available
+                const videoContainer = document.getElementById('videoContainer');
+                const testVideo = document.getElementById('testVideo');
+                
+                if (test.video_filename) {
+                    videoContainer.style.display = 'block';
+                    testVideo.src = `/video/${test.video_filename}`;
+                } else {
+                    videoContainer.style.display = 'none';
+                }
+                
+                // Show logs
+                const testLogs = document.getElementById('testLogs');
+                if (test.logs && test.logs.length > 0) {
+                    testLogs.textContent = test.logs.join('\\n');
+                } else {
+                    testLogs.textContent = 'No logs available';
+                }
+                
+                // Show modal
+                document.getElementById('testModal').style.display = 'block';
+                
+            } catch (error) {
+                console.error('Error loading test details:', error);
+                alert('Failed to load test details');
+            }
+        }
+        
+        function playVideo(filename) {
+            const testVideo = document.getElementById('testVideo');
+            testVideo.src = `/video/${filename}`;
+            
+            document.getElementById('videoContainer').style.display = 'block';
+            document.getElementById('testModal').style.display = 'block';
+            
+            // Play video
+            setTimeout(() => testVideo.play(), 100);
+        }
+        
+        function closeModal() {
+            document.getElementById('testModal').style.display = 'none';
+            
+            // Pause video
+            const testVideo = document.getElementById('testVideo');
+            testVideo.pause();
+            testVideo.src = '';
+        }
+        
+        function showEmptyState() {
+            document.getElementById('loadingState').style.display = 'none';
+            document.getElementById('emptyState').style.display = 'block';
+            document.getElementById('testList').style.display = 'none';
+        }
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('testModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+        
+        // Auto-refresh every 30 seconds
+        setInterval(() => {
+            loadStats();
+            loadTestHistory();
+        }, 30000);
+    </script>
+</body>
+</html>

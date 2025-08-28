@@ -1,0 +1,10 @@
+# TestMonkey Direct Claude Computer Use
+anthropic>=0.7.0  # Claude computer use API
+pillow>=10.0.0  # Screenshot handling
+python-dotenv>=1.0.0  # Environment variables
+flask>=2.3.0  # Web interface
+pyautogui>=0.9.54  # Mouse/keyboard control
+pycaw>=20220416  # Audio control (optional)
+pyobjc-framework-Quartz>=10.0  # macOS screen capture
+opencv-python>=4.8.0  # Video recording
+# sqlite3 and uuid are built into Python

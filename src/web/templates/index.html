@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐒 TestMonkey - Natural Language Browser Testing</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: #2d3748;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.8;
+            font-size: 1.1rem;
+        }
+        
+        .main-content {
+            padding: 30px;
+        }
+        
+        .input-section {
+            margin-bottom: 30px;
+        }
+        
+        .input-section label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #2d3748;
+        }
+        
+        .display-mode-section {
+            margin-bottom: 30px;
+        }
+        
+        .display-mode-section > label {
+            display: block;
+            margin-bottom: 15px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+        
+        .display-options {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .radio-group {
+            flex: 1;
+        }
+        
+        .radio-group input[type="radio"] {
+            display: none;
+        }
+        
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #f8fafc;
+        }
+        
+        .radio-group input[type="radio"]:checked + label {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        
+        .radio-icon {
+            font-size: 1.5rem;
+            margin-right: 12px;
+        }
+        
+        .radio-group label div {
+            flex: 1;
+        }
+        
+        .radio-group label strong {
+            display: block;
+            margin-bottom: 4px;
+            color: #2d3748;
+        }
+        
+        .radio-group label small {
+            color: #718096;
+            font-size: 0.85rem;
+        }
+        
+        .virtual-options {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+        
+        .size-options {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .size-options label {
+            font-weight: 500;
+            color: #4a5568;
+        }
+        
+        .size-options input[type="number"] {
+            width: 80px;
+            padding: 5px 8px;
+            border: 1px solid #cbd5e0;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .virtual-info {
+            font-size: 0.9rem;
+            color: #4a5568;
+        }
+        
+        .virtual-info p {
+            margin-bottom: 8px;
+        }
+        
+        .virtual-info code {
+            background: #edf2f7;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 0.85rem;
+        }
+        
+        #testInput {
+            width: 100%;
+            height: 120px;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.2s;
+        }
+        
+        #testInput:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .button-section {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            background: #5a67d8;
+            transform: translateY(-1px);
+        }
+        
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #2d3748;
+        }
+        
+        .btn-secondary:hover:not(:disabled) {
+            background: #cbd5e0;
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .results-section {
+            background: #f7fafc;
+            border-radius: 8px;
+            padding: 20px;
+        }
+        
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .results-header h3 {
+            color: #2d3748;
+        }
+        
+        .status-indicator {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .status-ready {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        
+        .status-running {
+            background: #fed7d7;
+            color: #742a2a;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        #resultsArea {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+        
+        .examples {
+            margin-top: 20px;
+            padding: 20px;
+            background: #edf2f7;
+            border-radius: 8px;
+        }
+        
+        .examples h4 {
+            color: #2d3748;
+            margin-bottom: 15px;
+        }
+        
+        .example-item {
+            background: white;
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 4px solid #667eea;
+        }
+        
+        .example-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .example-item code {
+            color: #2d3748;
+            font-family: 'Monaco', 'Menlo', monospace;
+        }
+        
+        .api-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        
+        .api-status.connected {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        
+        .api-status.disconnected {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #e2e8f0;
+            border-top: 2px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <h1>🐒 TestMonkey</h1>
+                <p>Direct Claude Computer Use - Natural Language Browser Testing</p>
+            </div>
+            <div class="nav-links">
+                <a href="/history-page" style="color: white; text-decoration: none; padding: 8px 16px; background: rgba(255,255,255,0.1); border-radius: 6px; transition: background 0.2s;">📋 Test History</a>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div id="apiStatus" class="api-status">
+                <div class="loading"></div>
+                <span>Checking API connection...</span>
+            </div>
+            
+            <div class="input-section">
+                <label for="testInput">Describe your test in plain English:</label>
+                <textarea 
+                    id="testInput" 
+                    placeholder="Go to google.com and search for 'TestMonkey'"
+                >Go to google.com and search for 'TestMonkey'</textarea>
+            </div>
+            
+            <div class="display-mode-section">
+                <label for="displayMode">Display Mode:</label>
+                <div class="display-options">
+                    <div class="radio-group">
+                        <input type="radio" id="realDisplay" name="displayMode" value="real" checked>
+                        <label for="realDisplay">
+                            <span class="radio-icon">🖥️</span>
+                            <div>
+                                <strong>Real Display</strong>
+                                <small>Uses your actual screen (you can't use your computer during test)</small>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="radio-group">
+                        <input type="radio" id="virtualDisplay" name="displayMode" value="virtual">
+                        <label for="virtualDisplay">
+                            <span class="radio-icon">🖼️</span>
+                            <div>
+                                <strong>Virtual Display</strong>
+                                <small>Runs in background (you can use your computer normally)</small>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+                
+                <div id="virtualOptions" class="virtual-options" style="display: none;">
+                    <div class="size-options">
+                        <label for="displayWidth">Width:</label>
+                        <input type="number" id="displayWidth" value="1920" min="800" max="3840">
+                        <label for="displayHeight">Height:</label>
+                        <input type="number" id="displayHeight" value="1080" min="600" max="2160">
+                    </div>
+                    <div class="virtual-info">
+                        <p>💡 <strong>macOS users:</strong> Install XQuartz first: <code>brew install --cask xquartz</code></p>
+                        <p>🐧 <strong>Linux users:</strong> Install: <code>sudo apt-get install xvfb xdotool imagemagick</code></p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="button-section">
+                <button id="runBtn" class="btn btn-primary">
+                    🚀 Run Test
+                </button>
+                <button id="stopBtn" class="btn btn-secondary" disabled>
+                    ⏹ Stop Test
+                </button>
+            </div>
+            
+            <div class="results-section">
+                <div class="results-header">
+                    <h3>Test Results</h3>
+                    <div id="statusIndicator" class="status-indicator status-ready">
+                        Ready
+                    </div>
+                </div>
+                <div id="resultsArea">Welcome to TestMonkey Direct! 🐒
+
+This version uses Claude's computer use capabilities directly.
+
+⚠️  IMPORTANT: Grant screen recording and accessibility permissions first!
+   System Preferences → Privacy & Security → Screen Recording & Accessibility
+
+Enter a test description above and click "Run Test" to get started.
+</div>
+            </div>
+            
+            <div class="examples">
+                <h4>💡 Example Tests (Click to Try)</h4>
+                <div class="example-item" onclick="setTest('Go to google.com and search for \\'TestMonkey\\'')">
+                    <code>Go to google.com and search for 'TestMonkey'</code>
+                </div>
+                <div class="example-item" onclick="setTest('Test login on github.com with wrong password')">
+                    <code>Test login on github.com with wrong password</code>
+                </div>
+                <div class="example-item" onclick="setTest('Go to example.com and click all the navigation links')">
+                    <code>Go to example.com and click all the navigation links</code>
+                </div>
+                <div class="example-item" onclick="setTest('Fill out the contact form on example.com with test data')">
+                    <code>Fill out the contact form on example.com with test data</code>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isRunning = false;
+        let logInterval;
+        
+        // DOM elements
+        const testInput = document.getElementById('testInput');
+        const runBtn = document.getElementById('runBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const resultsArea = document.getElementById('resultsArea');
+        const statusIndicator = document.getElementById('statusIndicator');
+        const apiStatus = document.getElementById('apiStatus');
+        
+        // Check API status on load
+        checkApiStatus();
+        
+        // Event listeners
+        runBtn.addEventListener('click', runTest);
+        stopBtn.addEventListener('click', stopTest);
+        
+        function setTest(testText) {
+            testInput.value = testText;
+            testInput.focus();
+        }
+        
+        async function checkApiStatus() {
+            try {
+                const response = await fetch('/status');
+                const data = await response.json();
+                
+                if (data.has_api_key) {
+                    apiStatus.className = 'api-status connected';
+                    apiStatus.innerHTML = '✅ <span>Claude API connected</span>';
+                } else {
+                    apiStatus.className = 'api-status disconnected';
+                    apiStatus.innerHTML = '❌ <span>ANTHROPIC_API_KEY not found in .env file</span>';
+                }
+            } catch (error) {
+                apiStatus.className = 'api-status disconnected';
+                apiStatus.innerHTML = '❌ <span>Connection error</span>';
+            }
+        }
+        
+        async function runTest() {
+            const testDescription = testInput.value.trim();
+            if (!testDescription) {
+                alert('Please enter a test description');
+                return;
+            }
+            
+            isRunning = true;
+            updateUI();
+            
+            try {
+                const response = await fetch('/run_test', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        test_description: testDescription
+                    })
+                });
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Failed to start test');
+                }
+                
+                // Start polling for logs
+                startLogPolling();
+                
+            } catch (error) {
+                isRunning = false;
+                updateUI();
+                resultsArea.textContent += `\\n❌ Error: ${error.message}`;
+                resultsArea.scrollTop = resultsArea.scrollHeight;
+            }
+        }
+        
+        async function stopTest() {
+            try {
+                await fetch('/stop_test', { method: 'POST' });
+            } catch (error) {
+                console.error('Error stopping test:', error);
+            }
+        }
+        
+        function startLogPolling() {
+            logInterval = setInterval(async () => {
+                try {
+                    const response = await fetch('/logs');
+                    const data = await response.json();
+                    
+                    // Update logs
+                    resultsArea.textContent = data.logs.join('\\n');
+                    resultsArea.scrollTop = resultsArea.scrollHeight;
+                    
+                    // Update running status
+                    if (isRunning !== data.is_running) {
+                        isRunning = data.is_running;
+                        updateUI();
+                        
+                        if (!isRunning) {
+                            clearInterval(logInterval);
+                        }
+                    }
+                    
+                } catch (error) {
+                    console.error('Error fetching logs:', error);
+                }
+            }, 1000);
+        }
+        
+        function updateUI() {
+            runBtn.disabled = isRunning;
+            stopBtn.disabled = !isRunning;
+            
+            if (isRunning) {
+                statusIndicator.className = 'status-indicator status-running';
+                statusIndicator.textContent = 'Running...';
+                runBtn.innerHTML = '<div class="loading"></div> Running...';
+            } else {
+                statusIndicator.className = 'status-indicator status-ready';
+                statusIndicator.textContent = 'Ready';
+                runBtn.innerHTML = '🚀 Run Test';
+            }
+        }
+        
+        // Auto-refresh API status every 30 seconds
+        setInterval(checkApiStatus, 30000);
+    </script>
+</body>
+</html>
